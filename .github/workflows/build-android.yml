@@ -1,0 +1,35 @@
+name: Build NOVA ERA Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Unity Android Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2019.3.5f1
+          targetPlatform: Android
+          buildName: NovaEra
+          buildsPath: build
+          versioning: Semantic
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-ERA-Android
+          path: build/Android/*.apk
+          if-no-files-found: error
